@@ -10,7 +10,7 @@ export default function RootLayout() {
       headerTintColor: theme.text,
     }}>
       <Stack.Screen
-        name="Search Online"
+        name="searchOnline"
         options={{
           headerShown: true,
           presentation: 'fullScreenModal',

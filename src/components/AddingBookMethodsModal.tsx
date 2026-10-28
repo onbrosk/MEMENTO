@@ -18,15 +18,18 @@ const AddingBookMethodsModal = ({ modalVisible, setModalVisible }: ModalProps) =
 
   return (
     <CustomModal modalVisible={modalVisible} setModalVisible={setModalVisible}>
-
-      <Ripple style={[styles.button]}>
-        <Barcode width={25} height={25} fill={theme.text} />
-        <Text style={{ color: theme.text }} >Scan barcode</Text>
-      </Ripple>
-      <Ripple style={[styles.button]}>
-        <Keyboard width={25} height={25} fill={theme.text} />
-        <Text style={{ color: theme.text }}>input</Text>
-      </Ripple>
+      <Link href='/scanBarcode' onPress={() => { setModalVisible(false) }}>
+        <Ripple style={[styles.button]}>
+          <Barcode width={25} height={25} fill={theme.text} />
+          <Text style={{ color: theme.text }} >Scan barcode</Text>
+        </Ripple>
+      </Link>
+      <Link href='/scanBarcode' onPress={() => { setModalVisible(false) }}>
+        <Ripple style={[styles.button]} >
+          <Keyboard width={25} height={25} fill={theme.text} />
+          <Text style={{ color: theme.text }}>input</Text>
+        </Ripple>
+      </Link>
       <Link href="/searchOnline" onPress={() => { setModalVisible(false) }}>
         <Ripple style={[styles.button]}>
           <Search width={25} height={25} stroke={theme.text} />
