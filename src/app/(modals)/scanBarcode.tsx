@@ -53,13 +53,13 @@ const ScanBarcode = () => {
   return (
     <View style={styles.container}>
       <CameraView
-        style={styles.camera}  
+        style={styles.camera}
         facing="back"
         onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
         barcodeScannerSettings={{
           barcodeTypes: ['ean13'],
-        }} 
-        />
+        }}
+      />
     </View>
   );
 };
