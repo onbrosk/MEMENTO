@@ -15,7 +15,7 @@ const CurentlyReading = () => {
       <View style={styles.booksNav}>
           <Ripple  onTap={() => setModalVisible(true)} style={[styles.card, {backgroundColor: theme.backgroundSecondary}]}>
             
-            <Plus color={theme.primary} height={50} width={50}/>
+            <Plus color={theme.primary} height={50} width={50} />
           </Ripple>
       </View>
     </View>

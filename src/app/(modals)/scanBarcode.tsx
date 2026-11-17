@@ -1,11 +1,21 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
+import {
+  AppState,
+  Linking,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { findBookByIsbn } from '../../lib/booksApi';
 const ScanBarcode = () => {
+  const router = useRouter();
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
-  console.log('Scanner screen rendered');
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -19,9 +29,28 @@ const ScanBarcode = () => {
     return () => subscription.remove();
   }, [getPermission]);
 
-  const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
+  const handleBarCodeScanned = async ({ data }: BarcodeScanningResult) => {
     setScanned(true);
-    console.warn('Scanned:', type, data);
+    setIsLookingUp(true);
+    setMessage(null);
+
+    try {
+      const book = await findBookByIsbn(data);
+      console.log('Book found:', book);
+      await router.push({
+        pathname: '/form',
+        params: {
+          title: book?.volumeInfo.title ?? '',
+          isbn: data,
+          totalPages: book?.volumeInfo.pageCount?.toString() ?? '',
+          language: book?.volumeInfo.language ?? '',
+        },
+      });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Book lookup failed.');
+    } finally {
+      setIsLookingUp(false);
+    }
   };
   const requestCameraPermission = async () => {
     if (permission?.canAskAgain) {
@@ -80,7 +109,7 @@ const styles = StyleSheet.create({
   buttonContainer: {
     position: 'absolute',
     bottom: 64,
-    flexDirection: 'row',
+    flexDirection: 'column',
     backgroundColor: 'transparent',
     width: '100%',
     paddingHorizontal: 64,
@@ -93,6 +122,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     color: 'white',
+    textAlign: 'center',
   },
 });
 

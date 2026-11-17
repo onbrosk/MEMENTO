@@ -24,7 +24,7 @@ const AddingBookMethodsModal = ({ modalVisible, setModalVisible }: ModalProps) =
           <Text style={{ color: theme.text }} >Scan barcode</Text>
         </Ripple>
       </Link>
-      <Link href='/scanBarcode' onPress={() => { setModalVisible(false) }}>
+      <Link href='/form' onPress={() => { setModalVisible(false) }}>
         <Ripple style={[styles.button]} >
           <Keyboard width={25} height={25} fill={theme.text} />
           <Text style={{ color: theme.text }}>input</Text>
