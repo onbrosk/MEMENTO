@@ -18,9 +18,9 @@ export type BooksResponse = {
 
 export async function searchBooks(query: string): Promise<BooksResponse> {
   if (!query.trim()) return { totalItems: 0, items: [] };
-
+  const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
   const res = await fetch(
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&key=REDACTED_GOOGLE_API_KEY`,
+    `${apiBaseUrl}/api/googleBooks?q=${encodeURIComponent(query)}`,
   );
   if (!res.ok) {
     const message = await res.text();
