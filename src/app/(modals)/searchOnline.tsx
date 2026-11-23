@@ -1,18 +1,20 @@
 import Ripple from '@/components/Ripple';
 import { BookVolume, searchBooks } from '@/lib/booksApi';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { TextInput } from 'react-native-gesture-handler';
 import Send from '../../assets/svgs/darkThemed/send.svg';
 import { useTheme } from '../../hooks/useTheme';
-const searchOnline = () => {
+const SearchOnline = () => {
   const theme = useTheme();
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<BookVolume[]>([]);
   const handleSearch = async () => {
     try {
       const results = await searchBooks(query);
-      setBooks(results.items ?? []);
+      const items = results.items ?? [];
+      console.log('Book search results:', items);
+      setBooks(items);
     } catch (error) {
       console.error('Book search failed:', error);
     }
@@ -27,16 +29,28 @@ const searchOnline = () => {
         </Ripple>
       </View>
       <ScrollView style={styles.results}>
-        {books.map((book) => (
-          <View key={book.id} style={styles.book}>
-            <Text style={{ color: theme.text, fontWeight: '600' }}>
-              {book.volumeInfo.title}
-            </Text>
-            <Text style={{ color: theme.textMuted }}>
-              {book.volumeInfo.authors?.join(', ') ?? 'Unknown author'}
-            </Text>
-          </View>
-        ))}
+        {books.map((book) => {
+          const imageUrl =
+            book.volumeInfo.imageLinks?.thumbnail ??
+            book.volumeInfo.imageLinks?.smallThumbnail;
+
+          return (
+            <View key={book.id} style={styles.book}>
+              {imageUrl ? (
+                <Image source={{ uri: imageUrl }} style={styles.bookImage} />
+              ) : null}
+              <View style={styles.bookText}>
+                <Text style={{ color: theme.text, fontWeight: '600' }}>
+                  {book.volumeInfo.title}
+                </Text>
+                <Text style={{ color: theme.textMuted }}>
+                  {book.volumeInfo.authors?.join(', ') ?? 'Unknown author'}
+                </Text>
+
+              </View>
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   )
@@ -75,12 +89,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   book: {
+    flex: 1,
+    gap: 8,
+    flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#888',
   },
+  bookImage: {
+    width: 80,
+    height: 120,
+  },
+  bookDetails: {
+    flex: 1,
+    minWidth: 0,
+  },
+  bookText: {
+    marginTop: 8,
+    gap: 4,
+    flexShrink: 1,
+  }
 });
 
 
 
-export default searchOnline
+export default SearchOnline
