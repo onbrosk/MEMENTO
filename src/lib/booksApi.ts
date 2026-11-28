@@ -7,6 +7,7 @@ export type BookVolume = {
     publishedDate?: string;
     pageCount?: number;
     language?: string;
+    industryIdentifiers?: { type: string; identifier: string }[];
     imageLinks?: { thumbnail?: string; smallThumbnail?: string };
   };
 };
@@ -16,11 +17,14 @@ export type BooksResponse = {
   items?: BookVolume[];
 };
 
-export async function searchBooks(query: string): Promise<BooksResponse> {
+export async function searchBooks(
+  query: string,
+  startIndex = 0,
+): Promise<BooksResponse> {
   if (!query.trim()) return { totalItems: 0, items: [] };
   const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
   const res = await fetch(
-    `${apiBaseUrl}/api/googleBooks?q=${encodeURIComponent(query)}`,
+    `${apiBaseUrl}/api/googleBooks?q=${encodeURIComponent(query)}&startIndex=${startIndex}`,
   );
   if (!res.ok) {
     const message = await res.text();

@@ -34,20 +34,28 @@ const Ripple: React.FC<RippleProps> = ({ style, onTap, children }) => {
   };
 
   const tapGesture = Gesture.Tap()
-    .onBegin((tapEvent) => {
+    .maxDistance(8)
+    .maxDeltaX(8)
+    .maxDeltaY(8)
+    .maxDuration(500)
+    .onBegin(() => {
+      rippleOpacity.value = 0;
+      scale.value = 0;
+    })
+    .onEnd((tapEvent, success) => {
+      if (!success) return;
+
       const layout = measure(aRef);
       width.value = layout?.width ?? 0;
       height.value = layout?.height ?? 0;
 
       centerX.value = tapEvent.x;
       centerY.value = tapEvent.y;
-
       rippleOpacity.value = 1;
       scale.value = 0;
       scale.value = withTiming(1, { duration: RIPPLE_DURATION });
-    })
-    .onEnd((_event, success) => {
-      if (success) scheduleOnRN(runTapAfterRipple);
+
+      scheduleOnRN(runTapAfterRipple);
     })
     .onFinalize(() => {
       rippleOpacity.value = withTiming(0, { duration: RIPPLE_DURATION });
