@@ -10,6 +10,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+const RIPPLE_DURATION = 400;
+
 interface RippleProps {
   style?: StyleProp<ViewStyle>;
   onTap?: () => void;
@@ -27,6 +29,10 @@ const Ripple: React.FC<RippleProps> = ({ style, onTap, children }) => {
 
   const rippleOpacity = useSharedValue(1);
 
+  const runTapAfterRipple = () => {
+    if (onTap) setTimeout(onTap, RIPPLE_DURATION - 300);
+  };
+
   const tapGesture = Gesture.Tap()
     .onBegin((tapEvent) => {
       const layout = measure(aRef);
@@ -38,13 +44,13 @@ const Ripple: React.FC<RippleProps> = ({ style, onTap, children }) => {
 
       rippleOpacity.value = 1;
       scale.value = 0;
-      scale.value = withTiming(1, { duration:300 });
+      scale.value = withTiming(1, { duration: RIPPLE_DURATION });
     })
-    .onEnd(() => {
-      if (onTap) scheduleOnRN(onTap);
+    .onEnd((_event, success) => {
+      if (success) scheduleOnRN(runTapAfterRipple);
     })
     .onFinalize(() => {
-      rippleOpacity.value = withTiming(0);
+      rippleOpacity.value = withTiming(0, { duration: RIPPLE_DURATION });
     });
 
   const rStyle = useAnimatedStyle(() => {
