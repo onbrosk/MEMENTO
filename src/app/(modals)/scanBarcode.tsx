@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AppState,
   Linking,
@@ -9,13 +9,26 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { useTheme } from '../../hooks/useTheme';
 import { findBookByIsbn } from '../../lib/booksApi';
 const ScanBarcode = () => {
   const router = useRouter();
   const [permission, requestPermission, getPermission] = useCameraPermissions();
+  const permissionRequestStarted = useRef(false);
   const [scanned, setScanned] = useState(false);
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const theme = useTheme();
+  useEffect(() => {
+    if (!permission || permission.granted || permissionRequestStarted.current) {
+      return;
+    }
+
+    permissionRequestStarted.current = true;
+    void requestPermission().catch((error: unknown) => {
+      console.error('Failed to request camera permission:', error);
+    });
+  }, [permission, requestPermission]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -67,12 +80,15 @@ const ScanBarcode = () => {
 
   if (!permission.granted) {
     return (
-      <View style={styles.container}>
-        <TouchableOpacity onPress={requestCameraPermission}>
-          <Text style={styles.message}>
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
+        <TouchableOpacity
+          style={[styles.permissionButton, { backgroundColor: theme.primary }]}
+          onPress={requestCameraPermission}
+        >
+          <Text style={[styles.message, { color: theme.background }]}>
             {permission.canAskAgain
               ? 'Tap to allow camera access'
-              : 'Tap to open Settings to allow camera use in permissions'}
+              : 'Tap to open Settings and allow camera access'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -101,7 +117,12 @@ const styles = StyleSheet.create({
   },
   message: {
     textAlign: 'center',
-    paddingBottom: 10,
+  },
+  permissionButton: {
+    alignSelf: 'center',
+    borderRadius: 5,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
   camera: {
     flex: 1,
