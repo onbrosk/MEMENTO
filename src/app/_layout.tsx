@@ -8,12 +8,12 @@ export default function Layout() {
       <SafeAreaProvider>
         <StatusBar style='auto' />
         <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, presentation: 'modal' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
             name="(modals)"
             options={{
               headerShown: false,
-              presentation: 'fullScreenModal',
+              presentation: 'modal',
               animation: 'slide_from_bottom',
             }}
           />

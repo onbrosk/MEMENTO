@@ -1,13 +1,12 @@
 import {
   integer,
-  pgTable,
-  timestamp
-} from "drizzle-orm/pg-core";
+  sqliteTable,
+} from "drizzle-orm/sqlite-core";
 import { books } from "./books";
 
-export const readingLogs = pgTable("reading_logs", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  timestamp: timestamp("timestamp").defaultNow().notNull(),
+export const readingLogs = sqliteTable("reading_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  timestamp: integer("timestamp", { mode: "timestamp_ms" }).defaultNow().notNull(),
   amount: integer("amount").notNull(),
   bookId: integer("book_id")
     .notNull()

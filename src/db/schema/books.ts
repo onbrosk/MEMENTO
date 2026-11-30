@@ -1,16 +1,15 @@
 import {
   integer,
-  pgTable,
+  sqliteTable,
   text,
-  varchar
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 import { bookLanguages } from "./booksLanguages";
 import { authors } from "./authors";
 import { folders } from "./folders";
 
-export const books = pgTable("books", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  isbn: varchar("ISBN", { length: 20 }),
+export const books = sqliteTable("books", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  isbn: text("ISBN"),
   pages: integer("pages"),
   language: integer("language").references(() => bookLanguages.id),
   authorId: integer("author_id").references(() => authors.id),

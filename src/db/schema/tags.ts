@@ -1,17 +1,6 @@
-import {
-  pgTable,
-  integer,
-  text,
-  varchar,
-  boolean,
-  date,
-  timestamp,
-  primaryKey,
-  check,
-} from 'drizzle-orm/pg-core';
-import { sql } from 'drizzle-orm';
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-export const tags = pgTable('tags', {
-  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+export const tags = sqliteTable('tags', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
   tag: text('tag').notNull(),
 });

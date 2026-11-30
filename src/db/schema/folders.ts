@@ -1,6 +1,6 @@
-import { integer, pgTable, text } from "drizzle-orm/pg-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const folders = pgTable("folders", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+export const folders = sqliteTable("folders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
 });

@@ -1,10 +1,10 @@
 import {
   integer,
-  pgTable,
+  sqliteTable,
   text
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 
-export const settingsLanguages = pgTable("settings_languages", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+export const settingsLanguages = sqliteTable("settings_languages", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   language: text("language").notNull(),
 });

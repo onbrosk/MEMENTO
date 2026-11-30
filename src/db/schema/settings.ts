@@ -1,20 +1,19 @@
 import {
-  pgTable,
+  sqliteTable,
   integer,
   text,
-  boolean,
   check,
-} from 'drizzle-orm/pg-core';
+} from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 import { settingsLanguages } from './settingsLanguages';
 
-export const settings = pgTable(
+export const settings = sqliteTable(
   'settings',
   {
-    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    id: integer('id').primaryKey({ autoIncrement: true }),
     theme: text('theme'),
     languageId: integer('language_id').references(() => settingsLanguages.id),
-    notifications: boolean('notifications'),
+    notifications: integer('notifications', { mode: 'boolean' }),
     goalAmount: integer('goal_amount'),
     goalInterval: text('goal_interval'),
   },

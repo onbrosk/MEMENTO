@@ -1,12 +1,12 @@
 import {
   integer,
-  pgTable,
+  sqliteTable,
   primaryKey
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 import { tags } from "./tags";
 import { books } from "./books";
 
-export const bookTags = pgTable(
+export const bookTags = sqliteTable(
   "book_tags",
   {
     tagId: integer("tag_id")
