@@ -92,7 +92,7 @@ const SearchOnline = () => {
           ]}
         />
         <Animated.View style={[styles.sendButton, sendButtonStyle]}>
-          <Ripple onTap={handleSearch} style={styles.sendButtonRipple}>
+          <Ripple onPress={handleSearch} style={styles.sendButtonRipple}>
             <Send width={30} height={30} fill={theme.primary} />
           </Ripple>
         </Animated.View>
@@ -104,7 +104,7 @@ const SearchOnline = () => {
         keyExtractor={(book) => book.id}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.3}
-        ListFooterComponent={loadingMore ? <Text style={[styles.loadingText, { color: theme.textMuted }]}>Loading...</Text> : null}
+        ListFooterComponent={loadingMore ? <Text style={[styles.loadingText, { color: theme.textMuted }]}>Loading...</Text> : undefined}
         renderItem={({ item: book }) => {
           const imageUrl =
             book.volumeInfo.imageLinks?.thumbnail ??
@@ -121,7 +121,7 @@ const SearchOnline = () => {
           return (
             <Ripple
               style={styles.book}
-              onTap={() =>
+              onPress={() =>
                 router.push({
                   pathname: "/form",
                   params: {

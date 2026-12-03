@@ -1,21 +1,47 @@
+import ButtonPrimary from "@/components/ButtonPrimary";
 import Ripple from "@/components/Ripple";
+import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { Image } from "expo-image";
 import Camera from "../../assets/svgs/darkThemed/camera.svg";
 import AddingBookCoverMethodsModal from "../../components/AddingBookCoverMethodsModal";
 import { useTheme } from "../../hooks/useTheme";
+
+import { createBook } from "../../db/query/books";
 const formScreen = () => {
-  const { title, isbn, totalPages, language } = useLocalSearchParams<{
+  const { title, isbn, author, totalPages, language } = useLocalSearchParams<{
     title: string;
     isbn: string;
+    author: string;
     totalPages: string;
     language: string;
   }>();
   const theme = useTheme();
+  const [bookTitle, setBookTitle] = useState(title ?? "");
+  const [authorName, setAuthorName] = useState(author ?? "");
+  const [bookIsbn, setBookIsbn] = useState(isbn ?? "");
+  const [pages, setPages] = useState(totalPages ?? "");
+  const [bookLanguage, setBookLanguage] = useState(language ?? "");
   const [photoUri, setPhotoUri] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+
+  const saveBook = async () => {
+    try {
+      await createBook({
+        title: bookTitle,
+        authorId: 1,
+        isbn: bookIsbn,
+        pages: Number(pages),
+        photosDir: photoUri || null,
+        folderId: 1,
+        languageId: 1,
+      });
+    } catch (error) {
+      console.error("Error saving book:", error);
+    }
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.formFields}>
@@ -24,7 +50,7 @@ const formScreen = () => {
         </Text>
         <View style={styles.center}>
           <Ripple
-            onTap={() => setModalVisible(true)}
+            onPress={() => setModalVisible(true)}
             style={[
               {
                 backgroundColor
@@ -44,7 +70,19 @@ const formScreen = () => {
         <View style={styles.field}>
           <Text style={{ color: theme.text }}>Title</Text>
           <TextInput
-            defaultValue={title}
+            value={bookTitle}
+            onChangeText={setBookTitle}
+            style={[
+              styles.textinput,
+              { backgroundColor: theme.backgroundSecondary, color: theme.text },
+            ]}
+          />
+        </View>
+        <View style={styles.field}>
+          <Text style={{ color: theme.text }}>Author</Text>
+          <TextInput
+            value={authorName}
+            onChangeText={setAuthorName}
             style={[
               styles.textinput,
               { backgroundColor: theme.backgroundSecondary, color: theme.text },
@@ -54,7 +92,8 @@ const formScreen = () => {
         <View style={styles.field}>
           <Text style={{ color: theme.text }}>ISBN</Text>
           <TextInput
-            defaultValue={isbn}
+            value={bookIsbn}
+            onChangeText={setBookIsbn}
             style={[
               styles.textinput,
               { backgroundColor: theme.backgroundSecondary, color: theme.text },
@@ -64,7 +103,8 @@ const formScreen = () => {
         <View style={styles.field}>
           <Text style={{ color: theme.text }}>Total Pages</Text>
           <TextInput
-            defaultValue={totalPages}
+            value={pages}
+            onChangeText={setPages}
             keyboardType="numeric"
             style={[
               styles.textinput,
@@ -75,13 +115,19 @@ const formScreen = () => {
         <View style={styles.field}>
           <Text style={{ color: theme.text }}>Language</Text>
           <TextInput
-            defaultValue={language}
+            value={bookLanguage}
+            onChangeText={setBookLanguage}
             style={[
               styles.textinput,
               { backgroundColor: theme.backgroundSecondary, color: theme.text },
             ]}
           />
         </View>
+      </View>
+      <View>
+        <ButtonPrimary onPress={saveBook} >
+          <Text style={{ color: theme.background, fontSize: 18, fontWeight: 'bold' }}>Save</Text>
+        </ButtonPrimary>
       </View>
       <AddingBookCoverMethodsModal
         onPhotoSelected={setPhotoUri}

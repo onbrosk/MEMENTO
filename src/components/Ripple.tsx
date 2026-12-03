@@ -14,11 +14,11 @@ const RIPPLE_DURATION = 400;
 
 interface RippleProps {
   style?: StyleProp<ViewStyle>;
-  onTap?: () => void;
+  onPress?: () => void;
   children: React.ReactNode;
 }
 
-const Ripple: React.FC<RippleProps> = ({ style, onTap, children }) => {
+const Ripple: React.FC<RippleProps> = ({ style, onPress, children }) => {
   const centerX = useSharedValue(0);
   const centerY = useSharedValue(0);
   const scale = useSharedValue(0);
@@ -30,7 +30,7 @@ const Ripple: React.FC<RippleProps> = ({ style, onTap, children }) => {
   const rippleOpacity = useSharedValue(1);
 
   const runTapAfterRipple = () => {
-    if (onTap) setTimeout(onTap, RIPPLE_DURATION - 300);
+    if (onPress) setTimeout(onPress, RIPPLE_DURATION - 300);
   };
 
   const tapGesture = Gesture.Tap()

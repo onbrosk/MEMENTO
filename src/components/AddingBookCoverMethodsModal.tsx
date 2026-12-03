@@ -33,11 +33,11 @@ const AddingBookMethodsModal = ({ modalVisible, setModalVisible, onPhotoSelected
   }
   return (
     <CustomModal modalVisible={modalVisible} setModalVisible={setModalVisible}>
-        <Ripple style={[styles.button]} onTap={() => takePhoto()}>
+      <Ripple style={[styles.button]} onPress={() => takePhoto()}>
           <Camera width={25} height={25} stroke={theme.text} />
           <Text style={{ color: theme.text }} >Take photo</Text>
         </Ripple>
-        <Ripple style={[styles.button]} onTap={() => PickFromGallery()} >
+      <Ripple style={[styles.button]} onPress={() => PickFromGallery()} >
           <Gallery width={25} height={25} fill={theme.text} />
           <Text style={{ color: theme.text }}>From gallery</Text>
         </Ripple>

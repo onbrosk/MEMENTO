@@ -2,9 +2,8 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Plus from '../assets/svgs/darkThemed/plus.svg';
 import { useTheme } from '../hooks/useTheme';
-import CustomModal from "./CustomModal";
-import Ripple from "./Ripple";
 import AddingBookMethodsModal from "./AddingBookMethodsModal";
+import Ripple from "./Ripple";
 const CurentlyReading = () => {
   const theme = useTheme()
   const [modalVisible, setModalVisible] = useState(false);
@@ -13,7 +12,7 @@ const CurentlyReading = () => {
     <View style={styles.container}>
       <Text style={[styles.header, { color: theme.text }]}>Currently reading</Text>
       <View style={styles.booksNav}>
-          <Ripple  onTap={() => setModalVisible(true)} style={[styles.card, {backgroundColor: theme.backgroundSecondary}]}>
+          <Ripple onPress={() => setModalVisible(true)} style={[styles.card, { backgroundColor: theme.backgroundSecondary }]}>
             
             <Plus color={theme.primary} height={50} width={50} />
           </Ripple>

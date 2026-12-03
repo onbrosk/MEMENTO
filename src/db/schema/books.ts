@@ -9,10 +9,11 @@ import { folders } from "./folders";
 
 export const books = sqliteTable("books", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  isbn: text("ISBN"),
-  pages: integer("pages"),
-  language: integer("language").references(() => bookLanguages.id),
+  title: text("title"),
   authorId: integer("author_id").references(() => authors.id),
+  isbn: text("isbn"),
+  pages: integer("pages"),
+  languageId: integer("language").references(() => bookLanguages.id),
   photosDir: text("photos_dir"),
   onPage: integer("on_page"),
   folderId: integer("folder_id").references(() => folders.id),
