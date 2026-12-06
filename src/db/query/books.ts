@@ -1,20 +1,16 @@
+import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { eq } from 'drizzle-orm';
-import { books } from '../schema/books';
+import { books } from "../schema/books";
 
 type NewBook = typeof books.$inferInsert;
-type bookChanges = Partial<Omit<NewBook, 'id'>>;
+type bookChanges = Partial<Omit<NewBook, "id">>;
 
 export async function getBooks() {
   return db.select().from(books);
 }
 
 export async function getBookById(id: number) {
-  const [book] = await db
-    .select()
-    .from(books)
-    .where(eq(books.id, id))
-    .limit(1)
+  const [book] = await db.select().from(books).where(eq(books.id, id)).limit(1);
 
   return book ?? null;
 }
@@ -25,6 +21,10 @@ export async function createBook(book: NewBook) {
 }
 
 export async function updateBook(id: number, changes: bookChanges) {
+  if (Object.keys(changes).length === 0) {
+    throw new Error("No changes provided for update");
+  }
+
   const [updateBook] = await db
     .update(books)
     .set(changes)
