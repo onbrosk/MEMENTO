@@ -3,7 +3,7 @@ import { db } from "../client";
 import { books } from "../schema/books";
 
 type NewBook = typeof books.$inferInsert;
-type bookChanges = Partial<Omit<NewBook, "id">>;
+type BookChanges = Partial<Omit<NewBook, "id">>;
 
 export async function getBooks() {
   return db.select().from(books);
@@ -20,7 +20,7 @@ export async function createBook(book: NewBook) {
   return createdBook;
 }
 
-export async function updateBook(id: number, changes: bookChanges) {
+export async function updateBook(id: number, changes: BookChanges) {
   if (Object.keys(changes).length === 0) {
     throw new Error("No changes provided for update");
   }
