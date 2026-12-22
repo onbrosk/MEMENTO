@@ -42,7 +42,7 @@
   "devDependencies": {
     "@types/invariant": "^2.2.37",
     "@types/react": "~19.3.0",
-    "drizzle-kit": "^1.0.0-rc.4",
+    "drizzle-kit": "^1.0.0-rc.6",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "expo-module-scripts": "^56.0.3",
