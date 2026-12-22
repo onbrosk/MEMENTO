@@ -1,29 +1,20 @@
 CREATE TABLE `authors` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
-	`name` text NOT NULL,
-	`surname` text NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `author_credentials` (
-	`id` integer PRIMARY KEY AUTOINCREMENT,
-	`author_id` integer NOT NULL,
-	`credential` text,
-	`position` text,
-	`display_order` integer,
-	CONSTRAINT `fk_author_credentials_author_id_authors_id_fk` FOREIGN KEY (`author_id`) REFERENCES `authors`(`id`)
+	`name` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `books` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
-	`ISBN` text,
+	`title` text,
+	`author_id` integer,
+	`isbn` text,
 	`pages` integer,
 	`language` integer,
-	`author_id` integer,
 	`photos_dir` text,
 	`on_page` integer,
 	`folder_id` integer,
-	CONSTRAINT `fk_books_language_book_languages_id_fk` FOREIGN KEY (`language`) REFERENCES `book_languages`(`id`),
 	CONSTRAINT `fk_books_author_id_authors_id_fk` FOREIGN KEY (`author_id`) REFERENCES `authors`(`id`),
+	CONSTRAINT `fk_books_language_book_languages_id_fk` FOREIGN KEY (`language`) REFERENCES `book_languages`(`id`),
 	CONSTRAINT `fk_books_folder_id_folders_id_fk` FOREIGN KEY (`folder_id`) REFERENCES `folders`(`id`)
 );
 --> statement-breakpoint
@@ -47,7 +38,7 @@ CREATE TABLE `folders` (
 --> statement-breakpoint
 CREATE TABLE `reading_logs` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
-	`timestamp` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`timestamp` integer NOT NULL,
 	`amount` integer NOT NULL,
 	`book_id` integer NOT NULL,
 	CONSTRAINT `fk_reading_logs_book_id_books_id_fk` FOREIGN KEY (`book_id`) REFERENCES `books`(`id`)
