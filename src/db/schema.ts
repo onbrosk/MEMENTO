@@ -1,5 +1,4 @@
 export * from './schema/authors';
-export * from './schema/authorCredentials';
 export * from './schema/books';
 export * from './schema/booksLanguages';
 export * from './schema/bookTags';

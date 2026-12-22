@@ -1,24 +1,18 @@
 import Ripple from "@/components/Ripple";
-import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
+import type { Author } from '../db/query/authors';
 import { useTheme } from "../hooks/useTheme";
 type SuggestionProps = {
-  title: string;
-  input?: string;
+  name: string;
+  input: string;
   maxSuggestions?: 5;
+  onChangeText: ((text: string) => unknown) | undefined;
+  suggestions: Author[];
 }
 
-const Suggestions = ({ title, input, maxSuggestions }: SuggestionProps) => {
+const Suggestions = ({ name: title, input, maxSuggestions, onChangeText, suggestions }: SuggestionProps) => {
   const theme = useTheme();
-  const [inputVal, setInput] = useState(input ?? "");
-
-  const [isAuthorSuggestionsVisible, setIsAuthorSuggestionsVisible] =
-    useState(false);
-  const [authorSuggestions, setAuthorSuggestions] = useState<
-    Array<{ name: string }>
-  >([{ name: "person1" }, { name: "person2" }, { name: "person3" }]);
-
   const optionHeight = 25;
   const height = useSharedValue(0);
   const opacity = useSharedValue(0);
@@ -26,16 +20,14 @@ const Suggestions = ({ title, input, maxSuggestions }: SuggestionProps) => {
     height: height.value,
     opacity: opacity.value,
   }));
-
   return (
     <View style={styles.field}>
           <Text style={{ color: theme.text }}>{title}</Text>
           <TextInput
-            value={inputVal}
-        onChangeText={setInput}
+        value={input}
+        onChangeText={onChangeText}
         onFocus={() => {
           height.value = withDelay(100, withSpring(100, { duration: 250 }));
-          setIsAuthorSuggestionsVisible(true);
           opacity.value = withSpring(1, { duration: 100 });
         }}
         onBlur={() => {
@@ -55,8 +47,9 @@ const Suggestions = ({ title, input, maxSuggestions }: SuggestionProps) => {
           backgroundColor: theme.backgroundSecondary,
             }]}
           >
-            {authorSuggestions.map((author, index) => (
-              <Ripple style={{ height: optionHeight }} key={index} onPress={() => setInput(author.name)}>
+        {
+          suggestions.map((author, index) => (
+            <Ripple style={{ height: optionHeight }} key={index} onPress={() => onChangeText?.(author.name)}>
                 <Text style={{ color: theme.text }}>{author.name}</Text>
               </Ripple>
             ))}

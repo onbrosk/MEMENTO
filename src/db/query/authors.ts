@@ -5,9 +5,15 @@ import { authors } from "../schema/authors";
 type NewAuthor = typeof authors.$inferInsert;
 type AuthorChanges = Partial<Omit<NewAuthor, "id">>;
 
+export type Author = Awaited<ReturnType<typeof searchAuthorsByName>>[number];
+
 export async function searchAuthorsByName(search: string) {
   const pattern = `%${search.trim()}%`;
+  return db.select().from(authors).where(like(authors.name, pattern)).limit(1);
+}
 
+export async function searchAuthorByName(search: string) {
+  const pattern = `%${search.trim()}%`;
   return db.select().from(authors).where(like(authors.name, pattern));
 }
 

@@ -1,14 +1,18 @@
 import ButtonPrimary from "@/components/ButtonPrimary";
 import Ripple from "@/components/Ripple";
+import type { Author } from "@/db/query/authors";
+import { createAuthor, searchAuthorByName, searchAuthorsByName } from "@/db/query/authors";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import Camera from "../../assets/svgs/darkThemed/camera.svg";
 import AddingBookCoverMethodsModal from "../../components/AddingBookCoverMethodsModal";
-import { useTheme } from "../../hooks/useTheme";
-
+import InputWithSuggestions from '../../components/InputWithSuggestions';
 import { createBook } from "../../db/query/books";
+import { createBookLanguage, getBookLanguages } from "../../db/query/booksLanguages";
+import { getFolders } from "../../db/query/folders";
+import { useTheme } from "../../hooks/useTheme";
 const formScreen = () => {
   const { title, isbn, author, totalPages, language } = useLocalSearchParams<{
     title: string;
@@ -22,20 +26,40 @@ const formScreen = () => {
   const [authorName, setAuthorName] = useState(author ?? "");
   const [bookIsbn, setBookIsbn] = useState(isbn ?? "");
   const [pages, setPages] = useState(totalPages ?? "");
-  const [bookLanguage, setBookLanguage] = useState(language ?? "");
+  const [bookLanguage, setBookLanguage] = useState(language ?? "English");
   const [photoUri, setPhotoUri] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+  const [authorsSuggestions, setAuthorsSuggestions] = useState<Author[]>([]);
+
+  const AuthorSuggestions = async () => {
+    const authors = await searchAuthorsByName('');
+    if (!authors) return;
+    return authors
+  }
 
   const saveBook = async () => {
     try {
+      const [existingAuthor] = await searchAuthorByName(authorName);
+      const selectedAuthor = existingAuthor ?? await createAuthor({ name: authorName });
+      const folders = await getFolders();
+      const defaultFolder = folders.find((folder) => folder.name === "Uncategorized");
+      if (!defaultFolder) throw new Error("Default folder is missing");
+
+      const normalizedLanguage = bookLanguage.trim() || "English";
+      const languages = await getBookLanguages();
+      const selectedLanguage =
+        languages.find(
+          (item) => item.language.toLowerCase() === normalizedLanguage.toLowerCase(),
+        ) ?? await createBookLanguage({ language: normalizedLanguage });
+
       await createBook({
         title: bookTitle,
-        authorId: 1,
+        authorId: selectedAuthor.id,
         isbn: bookIsbn,
         pages: Number(pages),
         photosDir: photoUri || null,
-        folderId: 1,
-        languageId: 1,
+        folderId: defaultFolder.id,
+        languageId: selectedLanguage.id,
       });
     } catch (error) {
       console.error("Error saving book:", error);
@@ -78,17 +102,7 @@ const formScreen = () => {
             ]}
           />
         </View>
-        <View style={styles.field}>
-          <Text style={{ color: theme.text }}>Author</Text>
-          <TextInput
-            value={authorName}
-            onChangeText={setAuthorName}
-            style={[
-              styles.textinput,
-              { backgroundColor: theme.backgroundSecondary, color: theme.text },
-            ]}
-          />
-        </View>
+        <InputWithSuggestions name="Author" input={authorName} onChangeText={setAuthorName} suggestions={authorsSuggestions} />
         <View style={styles.field}>
           <Text style={{ color: theme.text }}>ISBN</Text>
           <TextInput

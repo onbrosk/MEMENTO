@@ -7,6 +7,7 @@ import { Text, View } from 'react-native';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import migrations from '../../drizzle/migrations';
 import { db } from '../db/client';
+import { seedDefaultData } from '../db/seed';
 
 export default function Layout() {
   const [ready, setReady] = useState(false);
@@ -16,6 +17,7 @@ export default function Layout() {
     let isMounted = true;
 
     migrate(db, migrations)
+      .then(() => seedDefaultData())
       .then(() => {
         if (isMounted) setReady(true);
       })
